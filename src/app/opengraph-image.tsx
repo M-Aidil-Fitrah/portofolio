@@ -48,7 +48,7 @@ export default function Image() {
             display: "flex",
             fontSize: 32,
             marginTop: 32,
-            color: "#d9ff3d",
+            color: "#ff5400",
           }}
         >
           Web Development &amp; Machine Learning

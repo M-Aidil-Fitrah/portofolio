@@ -37,7 +37,7 @@ export default async function Image({
             fontSize: 28,
             letterSpacing: 6,
             textTransform: "uppercase",
-            color: "#d9ff3d",
+            color: "#ff5400",
           }}
         >
           {project ? `${project.index} — ${project.year}` : "Project"}
