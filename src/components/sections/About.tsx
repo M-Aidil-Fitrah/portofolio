@@ -1,309 +1,73 @@
 "use client";
 
+import styles from "./ScrollScenes.module.css";
 import Image from "next/image";
 import { useRef } from "react";
 import { useLocale } from "@/components/providers/LocaleProvider";
 import { usePreview } from "@/components/providers/PreviewProvider";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { AnimatedText } from "@/components/ui/AnimatedText";
-import { SectionSeam } from "@/components/ui/SectionSeam";
 import { gsap, useGSAP } from "@/lib/gsap";
-import { DUR, EASE, STAGGER } from "@/lib/animation";
-
-/** Counts a stat up from 0 on reveal, keeping any trailing unit text. */
-function StatValue({ value }: { value: string }) {
-  const ref = useRef<HTMLElement>(null);
-
-  useGSAP(
-    () => {
-      const el = ref.current;
-      const match = value.match(/^(\d+(\.\d+)?)(.*)$/);
-      if (!el || !match) return;
-
-      const target = parseFloat(match[1]);
-      const decimals = match[2] ? match[2].length - 1 : 0;
-      const suffix = match[3] ?? "";
-
-      const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const counter = { value: 0 };
-        el.textContent = `${(0).toFixed(decimals)}${suffix}`;
-
-        const tween = gsap.to(counter, {
-          value: target,
-          duration: 1.4,
-          ease: EASE.out,
-          scrollTrigger: { trigger: el, start: "top 90%", toggleActions: "play none none reverse" },
-          onUpdate: () => {
-            el.textContent = `${counter.value.toFixed(decimals)}${suffix}`;
-          },
-        });
-        return () => {
-          tween.scrollTrigger?.kill();
-          tween.kill();
-        };
-      });
-
-      return () => mm.revert();
-    },
-    { scope: ref as React.RefObject<HTMLElement>, dependencies: [value], revertOnUpdate: true }
-  );
-
-  return (
-    <dd ref={ref} className="font-mono text-3xl text-volt">
-      {value}
-    </dd>
-  );
-}
 
 export function About() {
   const { t, locale } = useLocale();
   const { openPreview } = usePreview();
-  const sectionRef = useRef<HTMLElement>(null);
-  const portraitRef = useRef<HTMLDivElement>(null);
-  const portraitImgRef = useRef<HTMLImageElement>(null);
-  const orgListRef = useRef<HTMLUListElement>(null);
-  const [introParagraph, ...detailParagraphs] = t.about.paragraphs;
-  const cvSrc =
-    locale === "id"
-      ? "/assets/cv/CV%20Aidil%20(Indonesia).pdf"
-      : "/assets/cv/CV%20Aidil%20(Inggris).pdf";
-  const cvDownloadHref =
-    locale === "id"
-      ? "/assets/cv/CV Aidil (Indonesia).pdf"
-      : "/assets/cv/CV Aidil (Inggris).pdf";
-  const cvCaption =
-    locale === "id" ? "CV Aidil — Bahasa Indonesia" : "CV Aidil — English";
-
-  useGSAP(
-    () => {
-      const wrap = portraitRef.current;
-      const img = portraitImgRef.current;
-      if (!wrap || !img) return;
-
-      const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const reveal = gsap.fromTo(
-          wrap,
-          {
-            clipPath: "inset(0% 0% 100% 0% round 1.5rem)",
-            opacity: 0,
-            scale: 0.94,
-          },
-          {
-            clipPath: "inset(0% 0% 0% 0% round 1.5rem)",
-            opacity: 1,
-            scale: 1,
-            duration: DUR.slow,
-            ease: EASE.expo,
-            scrollTrigger: { trigger: wrap, start: "top 85%", toggleActions: "play none none reverse" },
-          }
-        );
-
-        const parallax = gsap.fromTo(
-          img,
-          { yPercent: -8, scale: 1.15 },
-          {
-            yPercent: 8,
-            scale: 1.15,
-            ease: "none",
-            scrollTrigger: {
-              trigger: wrap,
-              start: "top bottom",
-              end: "bottom top",
-              scrub: 0.6,
-            },
-          }
-        );
-
-        const colorReveal = gsap.fromTo(
-          img,
-          { filter: "grayscale(1)" },
-          {
-            filter: "grayscale(0)",
-            ease: "none",
-            scrollTrigger: {
-              trigger: wrap,
-              start: "top 70%",
-              end: "top 30%",
-              scrub: 0.6,
-            },
-          }
-        );
-
-        return () => {
-          reveal.scrollTrigger?.kill();
-          parallax.scrollTrigger?.kill();
-          colorReveal.scrollTrigger?.kill();
-        };
+  const root = useRef<HTMLElement>(null);
+  useGSAP(() => {
+    const el = root.current;
+    if (!el) return;
+    const mm = gsap.matchMedia();
+    mm.add("(min-width: 1024px) and (min-height: 650px) and (prefers-reduced-motion: no-preference)", () => {
+      const chapters = el.querySelectorAll<HTMLElement>("[data-about-chapter]");
+      gsap.to("[data-about-portrait]", { scale: 1.06, yPercent: -2, ease: "none", scrollTrigger: { trigger: el, start: "top top", end: "bottom bottom", scrub: 0.7 } });
+      gsap.fromTo("[data-about-progress]", { scaleY: 0 }, { scaleY: 1, ease: "none", scrollTrigger: { trigger: el, start: "top top", end: "bottom bottom", scrub: true } });
+      chapters.forEach(chapter => {
+        gsap.fromTo(chapter, { opacity: 0.25, y: 60 }, { opacity: 1, y: 0, ease: "none", scrollTrigger: { trigger: chapter, start: "top 90%", end: "top 35%", scrub: 0.5 } });
+        gsap.to(chapter, { opacity: 0.2, y: -35, ease: "none", scrollTrigger: { trigger: chapter, start: "bottom 40%", end: "bottom top", scrub: 0.5 } });
       });
+    });
+    return () => mm.revert();
+  }, { scope: root, dependencies: [locale], revertOnUpdate: true });
 
-      return () => mm.revert();
-    },
-    { scope: portraitRef as React.RefObject<HTMLElement>, dependencies: [] }
-  );
-
-  useGSAP(
-    () => {
-      const list = orgListRef.current;
-      if (!list) return;
-
-      const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const items = list.querySelectorAll("li");
-        const tween = gsap.from(items, {
-          y: 40,
-          opacity: 0,
-          duration: DUR.fast,
-          ease: EASE.out,
-          stagger: STAGGER.items,
-          scrollTrigger: { trigger: list, start: "top 85%", toggleActions: "play none none reverse" },
-        });
-        return () => {
-          tween.scrollTrigger?.kill();
-          tween.kill();
-        };
-      });
-
-      return () => mm.revert();
-    },
-    { scope: orgListRef as React.RefObject<HTMLElement>, dependencies: [] }
-  );
-
+  const cv = `/assets/cv/CV Aidil (${locale === "id" ? "Indonesia" : "Inggris"}).pdf`;
   return (
-    <section
-      ref={sectionRef}
-      id="about"
-      aria-labelledby="about-heading"
-      className="hero-follow-section relative z-40 border-t border-hairline bg-ink px-6 pb-24 sm:px-10 lg:pb-32"
-    >
+    <section ref={root} id="about" aria-labelledby="about-heading" className="hero-follow-section relative z-40 border-t border-hairline bg-ink px-6 pb-20 sm:px-10">
       <div aria-hidden="true" className="h-[32svh] sm:h-[38svh] lg:h-[42svh]" />
-      <div className="relative z-10 mx-auto max-w-[1600px]">
-        <SectionSeam className="mb-14 lg:mb-16" />
-        <SectionHeading index="01" label={t.about.label} meta={t.about.meta} />
-
-        <div className="mx-auto mt-14 max-w-5xl text-center sm:mt-16">
-          <AnimatedText
-            as="h2"
-            id="about-heading"
-            scrub
-            className="text-[clamp(2.35rem,7vw,7.5rem)] font-semibold uppercase leading-[0.9] tracking-tight"
-          >
-            {t.about.heading.pre}
-            <span className="font-accent italic normal-case text-volt">
-              {t.about.heading.italic}
-            </span>
-            {t.about.heading.post}
-          </AnimatedText>
-
-          {introParagraph && (
-            <AnimatedText
-              as="p"
-              scrub
-              className="mx-auto mt-8 max-w-3xl text-lg leading-relaxed text-foreground/85 sm:text-xl"
-            >
-              {introParagraph}
-            </AnimatedText>
-          )}
-
-          <div className="mt-10 flex flex-wrap justify-center gap-4">
-            <a
-              href="#contact"
-              data-cursor={t.about.ctaLabel}
-              className="btn-fill inline-flex min-h-12 items-center justify-center rounded-pill border border-volt px-6 font-mono text-xs uppercase tracking-widest text-volt"
-            >
-              {t.about.ctaLabel}
-            </a>
-            <button
-              type="button"
-              onClick={() =>
-                openPreview({
-                  src: cvSrc,
-                  type: "pdf",
-                  alt: cvCaption,
-                  caption: cvCaption,
-                  downloadHref: cvDownloadHref,
-                })
-              }
-              data-cursor={t.about.cvLabel}
-              className="btn-fill inline-flex min-h-12 items-center justify-center gap-2 rounded-pill border border-hairline px-6 font-mono text-xs uppercase tracking-widest text-foreground"
-            >
-              {t.about.cvLabel}
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="h-3.5 w-3.5" aria-hidden="true">
-                <path d="M15 3h6v6M10 14L21 3M21 10v11H3V3h11" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </button>
-          </div>
-        </div>
-
-        <div className="mt-20 grid grid-cols-1 gap-12 border-t border-hairline pt-12 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-20 lg:pt-16">
-          <div
-            ref={portraitRef}
-            className="relative aspect-[2/3] w-full max-w-md overflow-hidden rounded-card bg-surface lg:sticky lg:top-28"
-          >
-            <Image
-              ref={portraitImgRef}
-              src="/assets/orang/FotoUSKcrop.webp"
-              alt={
-                locale === "id"
-                  ? "Foto Muhammad Aidil Fitrah"
-                  : "Portrait of Muhammad Aidil Fitrah"
-              }
-              width={1600}
-              height={2400}
-              sizes="(max-width: 1024px) 100vw, 40vw"
-              quality={75}
-              className="h-full w-full object-cover grayscale transition-[filter] duration-700 hover:grayscale-0"
-            />
-          </div>
-
-          <div>
-            <div className="max-w-2xl space-y-5 text-lg leading-relaxed text-foreground/90">
-              {detailParagraphs.map((paragraph) => (
-                <AnimatedText as="p" key={paragraph}>
-                  {paragraph}
-                </AnimatedText>
-              ))}
+      <div className="mx-auto max-w-[1600px]">
+        <SectionHeading index="01" label={t.about.label} meta={t.hero.location} />
+        <div className={`${styles.story} mt-12 grid gap-12`}>
+          <div className={`${styles.anchor} self-start`}>
+            <div className={styles.portraitFrame}>
+              <Image
+                data-about-portrait
+                src="/assets/orang/FotoUSKcrop.webp"
+                alt={t.hero.fullName}
+                width={4097}
+                height={6144}
+                sizes="(max-width: 1024px) 145vw, 70vw"
+                className={styles.portraitImage}
+              />
+              <div className="absolute inset-x-5 top-5 flex justify-between gap-4 font-mono text-[10px] uppercase tracking-widest text-ink">
+                <span>{t.hero.wordmark}</span><span>{t.about.meta}</span>
+              </div>
             </div>
-
-            <dl className="mt-12 grid grid-cols-2 gap-6 border-t border-hairline pt-8 sm:grid-cols-4">
-              {t.about.stats.map((stat) => (
-                <div key={stat.label}>
-                  <dt className="sr-only">{stat.label}</dt>
-                  <StatValue value={stat.value} />
-                  <dd className="mt-1 font-mono text-xs uppercase tracking-widest text-muted">
-                    {stat.label}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-
-            <div className="mt-12 border-t border-hairline pt-8">
-              <h3 className="font-mono text-xs uppercase tracking-widest text-muted">
-                {t.about.organizationsLabel}
-              </h3>
-              <ul ref={orgListRef} className="mt-4 space-y-6">
-                {t.about.organizations.map((org) => (
-                  <li
-                    key={org.org}
-                    className="border-b border-hairline pb-6 last:border-b-0"
-                  >
-                    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                      <p className="font-semibold uppercase tracking-normal">
-                        {org.org}
-                      </p>
-                      <p className="font-mono text-xs uppercase tracking-widest text-muted">
-                        {org.period}
-                      </p>
-                    </div>
-                    <p className="mt-1 text-sm text-muted">{org.role}</p>
-                    <p className="mt-2 max-w-xl text-sm leading-relaxed text-foreground/80">
-                      {org.detail}
-                    </p>
-                  </li>
-                ))}
-              </ul>
+            <p className="mt-4 font-mono text-[10px] uppercase tracking-widest text-muted">{t.hero.fullName} — {t.hero.location}</p>
+            <div className="mt-6 flex items-center justify-between gap-4">
+              <span className="text-sm text-muted">{t.hero.eyebrow}</span>
+              <button type="button" onClick={() => openPreview({ src: cv, type: "pdf", alt: t.about.cvLabel, caption: t.about.cvLabel, downloadHref: cv })} className="border-b border-volt pb-1 font-mono text-xs uppercase tracking-widest text-volt">{t.about.cvLabel} ↗</button>
             </div>
+          </div>
+          <div className="relative">
+            <div aria-hidden="true" className="absolute -left-8 top-0 hidden h-full w-px bg-hairline lg:block"><span data-about-progress className="block h-full origin-top bg-volt" /></div>
+            {t.about.chapters.map((chapter, i) => (
+              <article key={chapter.title} data-about-chapter className={`${styles.chapter} flex flex-col justify-center border-t border-hairline py-12 first:border-0 first:pt-0`}>
+                <p className="mb-7 font-mono text-xs uppercase tracking-widest text-muted">0{i + 1} / {chapter.label}</p>
+                <h2 id={i === 0 ? "about-heading" : undefined} className="text-[clamp(2.8rem,4.7vw,6rem)] font-semibold uppercase leading-[0.95] tracking-tight">{chapter.title}<span className="text-volt">.</span></h2>
+                <p className="mt-8 max-w-lg text-base leading-relaxed text-muted sm:text-lg">{chapter.body}</p>
+                {i === 0 && <dl className="mt-10 flex gap-12">{t.about.stats.slice(0, 2).map(stat => <div key={stat.label}><dt className="font-mono text-[10px] uppercase tracking-widest text-muted">{stat.label}</dt><dd className="mt-2 text-4xl text-foreground">{stat.value}</dd></div>)}</dl>}
+                {i === 1 && <div className="mt-10 flex flex-wrap gap-x-6 gap-y-3 font-mono text-xs uppercase tracking-widest text-volt">{t.hero.marquee.slice(0, 3).map(item => <span key={item}>{item}</span>)}</div>}
+                {i === 2 && <div className="mt-8 space-y-5">{t.about.organizations.map(org => <div key={org.org} className="border-t border-hairline pt-4"><p className="font-semibold">{org.org}</p><p className="mt-1 text-sm text-muted">{org.role}</p><p className="mt-2 font-mono text-[10px] text-muted">{org.period}</p></div>)}<a href="#contact" className="inline-block border-b border-volt pb-2 pt-4 font-mono text-xs uppercase tracking-widest text-volt">{t.about.ctaLabel} ↗</a></div>}
+              </article>
+            ))}
           </div>
         </div>
       </div>

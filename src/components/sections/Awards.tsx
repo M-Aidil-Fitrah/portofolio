@@ -1,217 +1,48 @@
 "use client";
 
-import Image from "next/image";
+import styles from "./ScrollScenes.module.css";
 import { useRef } from "react";
 import { useLocale } from "@/components/providers/LocaleProvider";
-import { SectionHeading } from "@/components/ui/SectionHeading";
-import { AnimatedText } from "@/components/ui/AnimatedText";
-import { SectionSeam } from "@/components/ui/SectionSeam";
 import { gsap, useGSAP } from "@/lib/gsap";
-import { DUR, EASE, STAGGER } from "@/lib/animation";
-import { useSectionReveal } from "@/lib/useSectionReveal";
-import { usePreview } from "@/components/providers/PreviewProvider";
-
-/** Certificate per award row — TODO: real scans in public/assets/awards/. */
-const AWARD_PHOTOS: (string | null)[] = [null, null, null, null, null, null];
 
 export function Awards() {
-  const { t } = useLocale();
-  const { openPreview } = usePreview();
-  const sectionRef = useRef<HTMLElement>(null);
-  const tableRef = useRef<HTMLTableElement>(null);
-
-  useSectionReveal(sectionRef);
-
-  useGSAP(
-    () => {
-      const table = tableRef.current;
-      if (!table) return;
-
-      const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const rows = table.querySelectorAll("tbody tr");
-        const tween = gsap.from(rows, {
-          y: 40,
-          opacity: 0,
-          duration: DUR.fast,
-          ease: EASE.out,
-          stagger: STAGGER.items,
-          scrollTrigger: { trigger: table, start: "top 85%", toggleActions: "play none none reverse" },
-        });
-        return () => {
-          tween.scrollTrigger?.kill();
-          tween.kill();
-        };
+  const { t, locale } = useLocale();
+  const root = useRef<HTMLElement>(null);
+  useGSAP(() => {
+    const el = root.current;
+    if (!el) return;
+    const mm = gsap.matchMedia();
+    mm.add("(min-width: 1024px) and (min-height: 650px) and (prefers-reduced-motion: no-preference)", () => {
+      const cards = gsap.utils.toArray<HTMLElement>(el.querySelectorAll("[data-award-card]"));
+      cards.forEach((card, index) => {
+        const next = cards[index + 1];
+        if (!next) return;
+        gsap.to(card, { scale: 0.92, rotation: index % 2 ? 2 : -2, transformOrigin: "50% 0%", ease: "none", scrollTrigger: { trigger: next, start: "top bottom", end: "top 20%", scrub: 0.6 } });
       });
-
-      return () => mm.revert();
-    },
-    { scope: tableRef as React.RefObject<HTMLElement>, dependencies: [] }
-  );
+      gsap.fromTo("[data-award-progress]", { scaleX: 0 }, { scaleX: 1, ease: "none", scrollTrigger: { trigger: el, start: "top top", end: "bottom bottom", scrub: true } });
+    });
+    return () => mm.revert();
+  }, { scope: root, dependencies: [locale], revertOnUpdate: true });
 
   return (
-    <section
-      ref={sectionRef}
-      id="awards"
-      aria-labelledby="awards-heading"
-      className="px-6 py-24 sm:px-10"
-    >
-      <div className="mx-auto max-w-[1600px]">
-        <SectionSeam className="mb-14" />
-        <SectionHeading index="04" label={t.awards.label} />
-        <AnimatedText
-          as="h2"
-          id="awards-heading"
-          className="mt-6 max-w-2xl text-3xl font-semibold uppercase leading-tight tracking-tight sm:text-5xl"
-        >
-          {t.awards.heading.pre}
-          <span className="font-accent italic normal-case text-volt">
-            {t.awards.heading.italic}
-          </span>
-          {t.awards.heading.post}
-        </AnimatedText>
-
-        {/* Certificate gallery — a "hung wall" of frames (alternating
-            columns sit lower, each lifts on hover with a volt glow) rather
-            than a plain grid or another horizontal scroller like
-            ProjectGallery's. Every frame opens the same shared preview
-            lightbox (zoom/pan/fullscreen) as the project and activity detail
-            galleries once a real scan lands in AWARD_PHOTOS. */}
-        <p className="mt-12 font-mono text-xs uppercase tracking-widest text-muted">
-          {t.awards.certificatesLabel}
-        </p>
-        <div className="mt-5 grid grid-cols-3 gap-4 sm:grid-cols-6 sm:gap-5">
+    <section ref={root} id="awards" aria-labelledby="awards-heading" className="relative border-t border-hairline bg-volt px-6 py-20 text-ink sm:px-10 lg:py-32">
+      <div className="mx-auto grid max-w-[1600px] gap-12 lg:grid-cols-[0.7fr_1.3fr] lg:gap-20">
+        <div className={`${styles.anchor} self-start`}>
+          <p className="font-mono text-xs uppercase tracking-widest">04 / {t.awards.label}</p>
+          <h2 id="awards-heading" className="mt-8 text-[clamp(2.7rem,4.4vw,5.2rem)] font-semibold uppercase leading-[0.9] tracking-tight break-words">{t.awards.wallTitle}</h2>
+          <p className="mt-8 max-w-xs text-sm leading-relaxed text-ink/80">{t.awards.wallIntro}</p>
+          <div aria-hidden="true" className="mt-10 flex items-baseline gap-3"><span className="text-8xl font-semibold tracking-tighter">{String(t.awards.items.length).padStart(2, "0")}</span><span className="font-mono text-xs">/ 2025</span></div>
+          <div aria-hidden="true" className="mt-6 h-px bg-ink/20"><span data-award-progress className="block h-full origin-left bg-ink" /></div>
+        </div>
+        <ol className="relative flex flex-col gap-6 lg:gap-16">
           {t.awards.items.map((award, i) => (
-            <div key={award.title} className={i % 2 === 1 ? "sm:translate-y-10" : undefined}>
-              <button
-                type="button"
-                onClick={() =>
-                  openPreview({
-                    src: AWARD_PHOTOS[i] ?? undefined,
-                    alt: award.title,
-                    caption: `${award.title} — ${award.issuer}`,
-                    index: String(i + 1).padStart(2, "0"),
-                  })
-                }
-                data-cursor={t.preview.open}
-                aria-label={`${award.title} — ${t.preview.open}`}
-                className="group/cert relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-card border border-hairline bg-surface brightness-75 grayscale transition-all duration-500 hover:-translate-y-2 hover:brightness-100 hover:grayscale-0 hover:shadow-[0_24px_48px_-20px_rgba(217,255,61,0.3)] focus-visible:-translate-y-2 focus-visible:brightness-100 focus-visible:grayscale-0"
-              >
-                {AWARD_PHOTOS[i] ? (
-                  <Image
-                    src={AWARD_PHOTOS[i]}
-                    alt=""
-                    fill
-                    sizes="(max-width: 640px) 33vw, 16vw"
-                    className="object-cover"
-                  />
-                ) : (
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none font-mono text-3xl text-volt sm:text-4xl"
-                  >
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                )}
-                <span
-                  aria-hidden="true"
-                  className="absolute inset-x-0 bottom-0 translate-y-full bg-gradient-to-t from-ink/90 via-ink/40 to-transparent px-3 pb-2.5 pt-8 opacity-0 transition-all duration-300 group-hover/cert:translate-y-0 group-hover/cert:opacity-100"
-                >
-                  <span className="line-clamp-2 block font-mono text-[10px] uppercase leading-snug tracking-widest text-foreground">
-                    {award.title}
-                  </span>
-                </span>
-                <span
-                  aria-hidden="true"
-                  className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-ink/70 text-foreground opacity-0 transition-opacity duration-300 group-hover/cert:opacity-100"
-                >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="h-3.5 w-3.5" aria-hidden="true">
-                    <path d="M8 5H5v3M16 5h3v3M8 19H5v-3M16 19h3v-3" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </span>
-              </button>
-            </div>
+            <li key={award.title} data-award-card className={`${styles.card} relative flex min-h-[360px] flex-col justify-between border border-ink/20 bg-volt p-6 sm:min-h-[440px] sm:p-10`} style={{ zIndex: i + 1 }}>
+              <div className="flex items-start justify-between gap-6"><span aria-hidden="true" className="text-[clamp(4rem,9vw,9rem)] font-semibold leading-none tracking-tighter text-ink/15">{String(i + 1).padStart(2, "0")}</span><span className="pt-2 font-mono text-xs">{award.year}</span></div>
+              <div className="py-8"><h3 className="max-w-xl text-[clamp(1.6rem,3vw,3.3rem)] font-semibold uppercase leading-[1.05] tracking-tight">{award.title}</h3></div>
+              <div className="flex flex-wrap items-end justify-between gap-5 border-t border-ink/20 pt-5"><p className="max-w-sm font-mono text-[10px] uppercase leading-relaxed tracking-widest text-ink/80">{award.issuer}</p>{!award.href.includes("example.com") && <a href={award.href} target="_blank" rel="noopener noreferrer" className="border-b border-ink text-xs">{t.awards.credential} ↗</a>}</div>
+            </li>
           ))}
-        </div>
-
-        {/* The table's min-content width can exceed very narrow viewports
-            (touch zoom, long titles) — contain any overflow here so it
-            scrolls within the section instead of widening the whole page. */}
-        <div className="mt-12 grid gap-4 sm:hidden">
-          {t.awards.items.map((award, i) => (
-            <a
-              key={award.title}
-              href={award.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`${award.title} — ${t.awards.credential}`}
-              className="group border-t border-hairline py-5"
-            >
-              <span className="font-mono text-sm text-volt">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <span className="ml-5 font-mono text-xs uppercase tracking-widest text-muted">
-                {award.year}
-              </span>
-              <span className="mt-3 block text-xl font-medium uppercase leading-tight tracking-tight transition-colors group-hover:text-volt">
-                {award.title}
-              </span>
-              <span className="mt-3 block font-mono text-[11px] uppercase leading-relaxed tracking-widest text-muted">
-                {award.issuer}
-              </span>
-              <span className="mt-4 inline-flex font-mono text-xs uppercase tracking-widest text-volt">
-                {t.awards.credential} &#8599;
-              </span>
-            </a>
-          ))}
-        </div>
-
-        <div className="mt-16 hidden overflow-x-auto sm:mt-20 sm:block">
-          <table
-            ref={tableRef}
-            className="w-full border-t border-hairline text-left"
-          >
-            <caption className="sr-only">{t.awards.heading.italic}</caption>
-            <tbody>
-              {t.awards.items.map((award, i) => (
-                <tr
-                  key={award.title}
-                  className="group border-b border-hairline transition-colors hover:bg-volt"
-                >
-                  <td className="w-14 py-5 pr-4 font-mono text-sm text-volt">
-                    {String(i + 1).padStart(2, "0")}
-                  </td>
-                  <th
-                    scope="row"
-                    className="w-24 py-5 pr-4 font-mono text-sm font-normal text-muted group-hover:text-ink"
-                  >
-                    {award.year}
-                  </th>
-                  <td className="py-5 pr-4 text-lg font-medium uppercase tracking-tight group-hover:text-ink">
-                    <a
-                      href={award.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`${award.title} — ${t.awards.credential}`}
-                      className="focus-visible:underline"
-                    >
-                      {award.title}
-                      <span
-                        aria-hidden="true"
-                        className="ml-3 inline-block font-mono text-xs normal-case tracking-widest text-muted opacity-0 transition-opacity group-hover:text-ink group-hover:opacity-100"
-                      >
-                        {t.awards.credential} &#8599;
-                      </span>
-                    </a>
-                  </td>
-                  <td className="py-5 text-right font-mono text-xs uppercase tracking-widest text-muted group-hover:text-ink sm:text-left">
-                    {award.issuer}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        </ol>
       </div>
     </section>
   );

@@ -44,7 +44,7 @@ export function ActivitiesHero() {
       </p>
       <AnimatedText
         as="h1"
-        type="chars"
+        type="lines"
         scrollTrigger={false}
         className="mt-5 max-w-4xl text-[clamp(2.5rem,8vw,6.25rem)] font-semibold uppercase leading-[0.95] tracking-tight"
       >

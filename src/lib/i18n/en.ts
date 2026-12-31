@@ -1,5 +1,6 @@
 const en = {
   preloader: {
+    skip: "Skip intro",
     label: "Aidil Fitrah — Portfolio",
   },
   meta: {
@@ -56,6 +57,7 @@ const en = {
     cta: "View Work",
   },
   about: {
+    chapters: [{"label": "The person", "title": "Curious by default", "body": "I’m Aidil, an Informatics student at Syiah Kuala University in Banda Aceh. I learn by building, asking questions, and paying attention to the details that make something work."}, {"label": "The practice", "title": "From idea to working product", "body": "My focus is software engineering, web development, and machine learning. I enjoy connecting the interface people see with the systems that make it useful."}, {"label": "Beyond the screen", "title": "Built with people", "body": "Good work takes more than code. Through HMIF and DPM FMIPA, I’ve worked with student communities, listened to their ideas, and coordinated more than 40 volunteers for Takjil on The Road."}],
     label: "About",
     meta: "06th Semester",
     ctaLabel: "Let's Talk",
@@ -161,6 +163,8 @@ const en = {
     ],
   },
   awards: {
+    wallTitle: "Selected recognition",
+    wallIntro: "Competitions, finalists, and ideas that made it beyond the classroom.",
     label: "Awards",
     heading: {
       pre: "Recognition ",
@@ -341,6 +345,7 @@ const en = {
     liked: "Liked",
     commentsLabel: "Comments",
     loadMore: "Load more",
+    emptyJournal: "No published notes yet. Check back soon.",
     empty: "Nothing matches — try another filter or keyword.",
     read: "Read",
     readNote: "Read note",

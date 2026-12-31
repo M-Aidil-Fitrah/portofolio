@@ -76,13 +76,13 @@ export function ActivityFeed({
         const cards = list.querySelectorAll("[data-activity-card]");
         const tween = gsap.fromTo(
           cards,
-          { y: 40, opacity: 0 },
+          { y: 16, opacity: 0 },
           {
             y: 0,
             opacity: 1,
-            duration: DUR.base,
+            duration: DUR.fast,
             ease: EASE.expo,
-            stagger: STAGGER.items,
+            stagger: { each: STAGGER.words, amount: 0.2 },
             overwrite: "auto",
           }
         );
@@ -146,7 +146,7 @@ export function ActivityFeed({
         </div>
       </div>
 
-      <div ref={listRef} className="mt-10">
+      <div ref={listRef} className="mt-10" aria-live="polite" aria-atomic="false">
         {!filtering && featured && (
           <section
             data-featured-activity
@@ -199,7 +199,7 @@ export function ActivityFeed({
 
         {!featured && !filtering && (
           <p className="border-t border-hairline py-16 text-center font-mono text-sm text-muted">
-            {t.activities.empty}
+            {t.activities.emptyJournal}
           </p>
         )}
       </div>

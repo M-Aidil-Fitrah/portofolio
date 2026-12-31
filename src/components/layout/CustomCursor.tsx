@@ -46,18 +46,12 @@ export function CustomCursor() {
     const pos = posRef.current;
     const target = targetRef.current;
     let rafId = 0;
-    let lastTime = performance.now();
-    const render = (now: number) => {
-      // Time-based damping so the glide matches at 60 and 144 Hz.
-      const dt = Math.min((now - lastTime) / 1000, 0.1);
-      lastTime = now;
-      const ease = 1 - Math.exp(-dt * 14);
-      pos.x += (target.x - pos.x) * ease;
-      pos.y += (target.y - pos.y) * ease;
+    const render = () => {
+      rafId = 0;
+      pos.x = target.x;
+      pos.y = target.y;
       pill.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0) translate(-50%, -50%)`;
-      rafId = requestAnimationFrame(render);
     };
-    rafId = requestAnimationFrame(render);
 
     // Last pointer position, so `recheck` works without a mouse event.
     const pointer = pointerRef.current;
@@ -93,6 +87,7 @@ export function CustomCursor() {
       pointer.y = e.clientY;
       target.x = pointer.x;
       target.y = pointer.y;
+      if (!rafId) rafId = requestAnimationFrame(render);
       if (snapRef.current) {
         // Jump before fading in, or the dot streaks across the screen.
         snapRef.current = false;
@@ -169,6 +164,7 @@ export function CustomCursor() {
       document.removeEventListener("click", clickRecheck);
       document.documentElement.removeEventListener("mouseleave", hide);
       attrObserver.disconnect();
+      gsap.killTweensOf([pill, label]);
     };
   }, [pathname]);
 

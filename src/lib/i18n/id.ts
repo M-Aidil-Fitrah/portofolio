@@ -2,6 +2,7 @@ import type { Dictionary } from "./types";
 
 const id: Dictionary = {
   preloader: {
+    skip: "Lewati intro",
     label: "Aidil Fitrah — Portofolio",
   },
   meta: {
@@ -58,6 +59,7 @@ const id: Dictionary = {
     cta: "Lihat Karya",
   },
   about: {
+    chapters: [{"label": "Tentang saya", "title": "Berawal dari rasa ingin tahu", "body": "Saya Aidil, mahasiswa Informatika Universitas Syiah Kuala di Banda Aceh. Saya belajar lewat membangun, bertanya, dan memperhatikan detail yang membuat sesuatu bekerja."}, {"label": "Yang saya kerjakan", "title": "Dari ide menjadi produk", "body": "Fokus saya adalah rekayasa perangkat lunak, pengembangan web, dan machine learning. Saya senang menghubungkan antarmuka yang dilihat pengguna dengan sistem yang membuatnya berguna."}, {"label": "Di luar layar", "title": "Berkarya bersama", "body": "Karya yang baik membutuhkan lebih dari kode. Melalui HMIF dan DPM FMIPA, saya bekerja bersama komunitas mahasiswa, mendengar aspirasi mereka, dan mengoordinasikan lebih dari 40 relawan untuk Takjil on The Road."}],
     label: "Tentang",
     meta: "Semester 06",
     ctaLabel: "Mari Bicara",
@@ -163,6 +165,8 @@ const id: Dictionary = {
     ],
   },
   awards: {
+    wallTitle: "Pencapaian terpilih",
+    wallIntro: "Kompetisi, babak final, dan ide yang tumbuh melampaui ruang kelas.",
     label: "Penghargaan",
     heading: {
       pre: "Pencapaian ",
@@ -343,6 +347,7 @@ const id: Dictionary = {
     liked: "Disukai",
     commentsLabel: "Komentar",
     loadMore: "Muat lagi",
+    emptyJournal: "Belum ada catatan yang dipublikasikan. Nantikan pembaruan berikutnya.",
     empty: "Tidak ada yang cocok — coba filter atau kata kunci lain.",
     read: "Baca",
     readNote: "Baca catatan",
